@@ -1,45 +1,33 @@
 ---
-import { getCollection } from "astro:content";
-import { getJekyllUrl } from "../utils/jekyll-urls";
 import { createExcerpt } from "../utils/excerpt";
+import { formatDate } from "../utils/format-date";
+import { getJekyllUrl } from "../utils/jekyll-urls";
+import { getPublishedPosts } from "../utils/posts";
 
-const posts = await getCollection("blog", ({ data }) => {
-  return import.meta.env.PROD ? data.draft !== true : true;
-});
-const sortedPosts = posts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+export interface Props {
+  headingLevel?: 2 | 3;
 }
 
-// Generate excerpts for each post
-const postsWithExcerpts = await Promise.all(
-  sortedPosts.map(async (post) => {
-    return {
-      ...post,
-      slug: getJekyllUrl(post.data.title, post.data.categories),
-      excerpt: post.data.description ?? createExcerpt(post.body ?? ""),
-    };
-  }),
-);
+const { headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+
+const posts = (await getPublishedPosts()).map((post) => ({
+  ...post,
+  url: getJekyllUrl(post.data.title, post.data.categories),
+  excerpt: post.data.description ?? createExcerpt(post.body ?? ""),
+}));
 ---
 
 <ol class="post-list no-list-style">
   {
-    postsWithExcerpts.map((post) => (
+    posts.map((post) => (
       <li class="post-item">
-        <h3 class="post-item__title">
-          <a href={post.slug}>{post.data.title}</a>
-        </h3>
+        <Heading class="post-item__title">
+          <a href={post.url}>{post.data.title}</a>
+        </Heading>
         <div class="post-item__meta">
           <span>{formatDate(post.data.date)}</span>
-          {post.data.categories && post.data.categories.length > 0 && (
+          {post.data.categories.length > 0 && (
             <>
               &#x2022;
               <ul class="inline-list separators">
