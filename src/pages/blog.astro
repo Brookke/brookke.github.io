@@ -27,7 +27,7 @@ const postsWithExcerpts = await Promise.all(
     return {
       ...post,
       slug: getJekyllUrl(post.data.title, post.data.categories),
-      excerpt: post.data.description ?? createExcerpt(post.body),
+      excerpt: post.data.description ?? createExcerpt(post.body ?? ""),
     };
   }),
 );
