@@ -3,8 +3,6 @@ import rss from "@astrojs/rss";
 import { getJekyllUrl } from "./jekyll-urls";
 import { getPublishedPosts } from "./posts";
 
-// Served at both /rss.xml and the older /blog/feed.xml, which existing
-// subscribers may still use, so both stay identical.
 export async function createFeed(site: URL | undefined): Promise<Response> {
   const posts = await getPublishedPosts();
 
