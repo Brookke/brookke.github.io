@@ -194,6 +194,13 @@ blockquote cite {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .full-width::before,
+  .full-width::after {
+    animation: none;
+  }
+}
+
 @keyframes animate-in-stroke {
   from {
     width: 0;

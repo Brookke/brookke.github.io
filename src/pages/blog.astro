@@ -1,36 +1,8 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Navigation from "../components/Navigation.astro";
 import Footer from "../components/Footer.astro";
-import { getCollection } from "astro:content";
-import { getJekyllUrl } from "../utils/jekyll-urls";
-import { createExcerpt } from "../utils/excerpt";
-
-const posts = await getCollection("blog", ({ data }) => {
-  return import.meta.env.PROD ? data.draft !== true : true;
-});
-const sortedPosts = posts.sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-);
-
-function formatDate(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
-// Generate excerpts for each post
-const postsWithExcerpts = await Promise.all(
-  sortedPosts.map(async (post) => {
-    return {
-      ...post,
-      slug: getJekyllUrl(post.data.title, post.data.categories),
-      excerpt: post.data.description ?? createExcerpt(post.body ?? ""),
-    };
-  }),
-);
+import Navigation from "../components/Navigation.astro";
+import PostList from "../components/PostList.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout title="Blog - Brooke Hatton">
@@ -40,31 +12,7 @@ const postsWithExcerpts = await Promise.all(
       <h1 class="heading--xl">Blog</h1>
     </header>
     <section class="page__content">
-      <ol class="post-list no-list-style">
-        {
-          postsWithExcerpts.map((post) => (
-            <li class="post-item">
-              <h2 class="post-item__title">
-                <a href={post.slug}>{post.data.title}</a>
-              </h2>
-              <div class="post-item__meta">
-                <span>{formatDate(post.data.date)}</span>
-                {post.data.categories && post.data.categories.length > 0 && (
-                  <>
-                    &#x2022;
-                    <ul class="inline-list separators">
-                      {post.data.categories.map((cat) => (
-                        <li>{cat.toUpperCase()}</li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </div>
-              {post.excerpt && <p class="post-excerpt">{post.excerpt}</p>}
-            </li>
-          ))
-        }
-      </ol>
+      <PostList headingLevel={2} />
     </section>
   </main>
   <Footer />
@@ -95,20 +43,7 @@ const postsWithExcerpts = await Promise.all(
     margin-right: auto;
   }
 
-  .post-item {
-    margin-bottom: 3rem;
-  }
-
-  .post-item__title {
-    margin-bottom: 0;
-    line-height: 1;
-  }
-
-  .post-item__meta {
+  .page__content :global(.post-item__meta) {
     margin-bottom: 1rem;
-  }
-
-  .post-item__meta > * {
-    margin-bottom: 0;
   }
 </style>

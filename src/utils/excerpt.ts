@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 import { convert, type HtmlToTextOptions } from "html-to-text";
+
 const parser = new MarkdownIt();
 
 export const createExcerpt = (body: string): string => {
@@ -12,8 +13,5 @@ export const createExcerpt = (body: string): string => {
     baseElement: "p",
   };
 
-  const text = convert(html, options);
-  const distilled = convert(text, options);
-
-  return distilled;
+  return convert(html, options);
 };
