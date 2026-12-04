@@ -27,7 +27,7 @@
    ============================================ */
 
 body {
-  font-family: "Inter", serif;
+  font-family: var(--font-body);
   font-optical-sizing: auto;
   color: var(--body-color);
   background: var(--page-background);
@@ -40,7 +40,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: "Newsreader", serif;
+  font-family: var(--font-heading);
   font-optical-sizing: auto;
   color: var(--headings-color);
   line-height: 1.2;

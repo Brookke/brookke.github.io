@@ -11,7 +11,8 @@ const {
   image,
 } = Astro.props;
 
-// Import the global stylesheet
+import { Font } from "astro:assets";
+
 import "../styles/global.css";
 ---
 
@@ -56,12 +57,8 @@ import "../styles/global.css";
     }
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap"
-      rel="stylesheet"
-    />
+    <Font cssVariable="--font-body" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--font-heading" preload={[{ style: "normal" }]} />
 
     <!-- Cloudflare Analytics -->
     <script
