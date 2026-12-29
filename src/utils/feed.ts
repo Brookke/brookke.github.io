@@ -9,7 +9,7 @@ export async function createFeed(site: URL | undefined): Promise<Response> {
   return rss({
     title: "Brooke Hatton's Blog",
     description:
-      "Full Stack Developer writing about engineering, life, and technology.",
+      "Staff Web Engineer writing about engineering, life, and technology.",
     site: site ?? "https://brookehatton.com",
     items: posts.map((post) => ({
       title: post.data.title,
