@@ -1,6 +1,7 @@
-import { Canvas, useLoader } from "@react-three/fiber";
+import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { OrbitControls, Center } from "@react-three/drei";
-import { Suspense } from "react";
+import { Suspense, useRef } from "react";
+import type { Group } from "three";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 
 interface STLModelProps {
@@ -26,8 +27,6 @@ function STLModel({
         geometry={geometry}
         rotation={[rotationX, rotationY, rotationZ]}
         scale={1.5}
-        castShadow
-        receiveShadow
       >
         <meshStandardMaterial
           color={color}
@@ -37,6 +36,32 @@ function STLModel({
         />
       </mesh>
     </Center>
+  );
+}
+
+// OrbitControls moves the camera rather than the model, so the lights have to
+// turn with the camera to stay still from the viewer's point of view.
+function CameraLights() {
+  const group = useRef<Group>(null);
+
+  useFrame(({ camera }) => {
+    group.current?.quaternion.copy(camera.quaternion);
+  });
+
+  return (
+    <group ref={group}>
+      {/* Main key light - shines from above and to the right of the camera */}
+      <directionalLight position={[4, 5, 10]} intensity={1.6} />
+
+      {/* Fill light - weaker, from the left, so left and right faces differ in shade */}
+      <directionalLight position={[-6, 0, 8]} intensity={0.5} />
+
+      {/* Rim/back light - adds definition and separates objects from background */}
+      <directionalLight position={[-5, 5, -8]} intensity={0.5} />
+
+      {/* Subtle top light for additional depth */}
+      <pointLight position={[0, 10, 0]} intensity={0.3} distance={15} />
+    </group>
   );
 }
 
@@ -81,23 +106,12 @@ export default function STLViewer({
     >
       <Canvas
         camera={{ position: [20, cameraHeight, cameraDistance], fov: 50 }}
-        shadows
         style={{ background: backgroundColor }}
       >
         {/* Ambient light for overall scene brightness */}
         <ambientLight intensity={0.4} />
 
-        {/* Main key light - simulates overhead/window light */}
-        <directionalLight castShadow position={[5, 8, 5]} intensity={1.2} />
-
-        {/* Fill light - softens shadows from the opposite side */}
-        <directionalLight position={[-3, 3, -5]} intensity={0.3} />
-
-        {/* Rim/back light - adds definition and separates objects from background */}
-        <directionalLight position={[-5, 5, -8]} intensity={0.5} />
-
-        {/* Subtle top light for additional depth */}
-        <pointLight position={[0, 10, 0]} intensity={0.3} distance={15} />
+        <CameraLights />
 
         <Suspense fallback={null}>
           <STLModel
